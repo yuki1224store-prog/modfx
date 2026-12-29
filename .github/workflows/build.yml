@@ -1,0 +1,17 @@
+name: build-asi
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 g++-mingw-w64-i686
+      - run: |
+          cd sumber 2>/dev/null || true
+          FLAG="-O2 -march=i686 -mfpmath=387 -mno-sse -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns -mstackrealign -mno-stack-arg-probe"
+          i686-w64-mingw32-gcc $FLAG -c hd.c aura.c tangan.c
+          i686-w64-mingw32-g++ -O2 -D_WIN32_WINNT=0x0601 -shared -static -s -o "$GITHUB_WORKSPACE/JepangCepuyFX.asi" JepangCepuyFX.cpp hd.o aura.o tangan.o -ld3d9 -lgdi32 -luser32 -ladvapi32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JepangCepuyFX
+          path: JepangCepuyFX.asi
